@@ -1,0 +1,37 @@
+{
+  "name": "grocery-store-desktop",
+  "version": "1.0.0",
+  "main": "electron/main.js",
+  "scripts": {
+    "start:backend": "node backend/server.js",
+    "start:electron": "electron .",
+    "dev": "concurrently \"npm run start:backend\" \"npm run start:electron\"",
+    "build:win": "electron-builder --win"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.grocery.store",
+    "productName": "Grocery Store",
+    "directories": {
+      "buildResources": "renderer/assets"
+    },
+    "files": [
+      "electron/**/*",
+      "backend/**/*",
+      "renderer/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "renderer/assets/icon.png"
+    }
+  }
+}

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orders Management</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .order-form { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-row.full { grid-template-columns: 1fr; }
+    .item-selector { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 15px; }
+    .order-summary { background: #f9f9f9; padding: 15px; border-radius: 5px; margin-top: 20px; }
+    .order-item-list { margin-top: 15px; }
+    .order-item { background: #fff; padding: 10px; margin: 5px 0; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .error-msg { color: #d32f2f; font-size: 12px; margin-top: 5px; }
+    .success-msg { color: #2e7d32; font-size: 12px; margin-top: 5px; }
+    .order-list { background: #fff; padding: 20px; border-radius: 8px; }
+  </style>
+</head>
+<body class="authenticated">
+
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>MyApp</h2>
+    <button class="menu-toggle" id="toggleSidebar">☰</button>
+  </div>
+  
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-link">
+      <span class="nav-icon">📊</span>
+      <span class="nav-text">Dashboard</span>
+    </a>
+    <a href="inventory.html" class="nav-link">
+      <span class="nav-icon">📦</span>
+      <span class="nav-text">Inventory</span>
+    </a>
+    <a href="orders.html" class="nav-link active">
+      <span class="nav-icon">🛒</span>
+      <span class="nav-text">Orders</span>
+    </a>
+    <a href="admin.html" class="nav-link">
+      <span class="nav-icon">👨‍💼</span>
+      <span class="nav-text">Admin</span>
+    </a>
+    <a href="profile.html" class="nav-link">
+      <span class="nav-icon">👤</span>
+      <span class="nav-text">Profile</span>
+    </a>
+    <a href="settings.html" class="nav-link">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-text">Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div id="userInfo" class="user-info">
+      <p id="userName">User Name</p>
+      <p id="userEmail" style="font-size: 12px; color: #999;">user@example.com</p>
+    </div>
+    <a href="logout.html" class="nav-link logout-link">
+      <span class="nav-icon">🚪</span>
+      <span class="nav-text">Logout</span>
+    </a>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="top-bar">
+    <h1>Order Management</h1>
+    <div style="display: flex; align-items: center;">
+      <div id="backendStatus" class="backend-status">
+        <span class="status-dot"></span>
+        <span class="status-text">Offline</span>
+        <button class="status-retry" onclick="retryBackend()">Retry</button>
+      </div>
+      <div class="notification-bell" id="notificationBell">
+        🔔
+        <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+      </div>
+      <div class="user-avatar" id="userAvatar">U</div>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div id="apiErrorBanner" class="api-error-banner" style="display:none;"></div>
+    <div class="order-form">
+      <h2>Create New Order</h2>
+      <div class="form-row">
+        <div>
+          <label>PO Number</label>
+          <input type="text" id="poNumber" placeholder="e.g., PO-001" />
+        </div>
+        <div>
+          <label>Order Date</label>
+          <input type="date" id="orderDate" />
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div>
+          <label>Delivery Notes</label>
+          <textarea id="deliveryNotes" placeholder="Special instructions, delivery address, etc." rows="3"></textarea>
+        </div>
+      </div>
+
+      <h3>Add Items (All Prices in AED)</h3>
+      <div class="form-row">
+        <div>
+          <label>Select Item</label>
+          <select id="itemSelect">
+            <option value="">-- Select Item --</option>
+          </select>
+          <div id="itemError" class="error-msg"></div>
+        </div>
+        <div>
+          <label>Quantity</label>
+          <input type="number" id="itemQty" placeholder="0" min="1" />
+        </div>
+        <div style="display: flex; align-items: flex-end;">
+          <button class="action-btn" onclick="addItemToOrder()">Add Item</button>
+        </div>
+      </div>
+
+      <div class="order-item-list" id="orderItems"></div>
+
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div>
+            <p><strong>Total Items:</strong> <span id="totalItems">0</span></p>
+            <p><strong>Subtotal:</strong> <span id="orderSubtotal">AED 0.00</span></p>
+            <p><strong>Tax (5%):</strong> <span id="orderTax">AED 0.00</span></p>
+            <p><strong style="color: #6a11cb; font-size: 18px;">Order Total:</strong> <span id="orderTotal" style="color: #6a11cb; font-size: 18px;">AED 0.00</span></p>
+          </div>
+          <div>
+            <button class="action-btn" style="width: 100%; margin-bottom: 10px;" onclick="submitOrder()">Submit Order</button>
+            <button class="cancel-btn" onclick="clearForm()">Clear Form</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-list">
+      <h2>Recent Orders (All prices in AED)</h2>
+      <table id="ordersTable">
+        <thead>
+          <tr>
+            <th>PO Number</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Subtotal</th>
+            <th>Tax</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="functions.js"></script>
+<script>
+  initAuthenticatedPage();
+  let currentOrder = [];
+
+  async function loadInventory() {
+    const inventory = await fetchInventory();
+    const select = document.getElementById('itemSelect');
+    select.innerHTML = '<option value="">-- Select Item --</option>';
+    
+    inventory.forEach(item => {
+      if (item.quantity > 0) {
+        const option = document.createElement('option');
+        option.value = item.id;
+        option.textContent = `${item.name} (${formatAED(item.price)}) - ${item.quantity} available`;
+        select.appendChild(option);
+      }
+    });
+    } catch (e) {
+      if (banner) { banner.textContent = e.message || 'API error'; banner.style.display = 'block'; }
+    }
+  }
+
+  async function loadOrdersData() {
+    await loadOrdersData();
+    await await displayOrders();
+  }
+
+  async function addItemToOrder() {
+    const itemId = document.getElementById('itemSelect').value;
+    const qty = parseInt(document.getElementById('itemQty').value);
+    const errorDiv = document.getElementById('itemError');
+    
+    errorDiv.textContent = '';
+    
+    if (!itemId) {
+      errorDiv.textContent = 'Please select an item';
+      return;
+    }
+    
+    if (!qty || qty < 1) {
+      errorDiv.textContent = 'Please enter a valid quantity';
+      return;
+    }
+
+    const inventory = await fetchInventory();
+    const item = inventory.find(i => i.id === parseInt(itemId));
+    
+    if (!item) {
+      errorDiv.textContent = 'Item not found';
+      return;
+    }
+
+    if (item.quantity < qty) {
+      errorDiv.textContent = `This item is not available. Only ${item.quantity} available.`;
+      return;
+    }
+
+    // Check if item already in order
+    const existingItem = currentOrder.find(i => i.id === item.id);
+    if (existingItem) {
+      if (item.quantity < existingItem.orderQuantity + qty) {
+        errorDiv.textContent = `Cannot add. Only ${item.quantity} total available.`;
+        return;
+      }
+      existingItem.orderQuantity += qty;
+    } else {
+      currentOrder.push({ ...item, orderQuantity: qty });
+    }
+
+    document.getElementById('itemQty').value = '';
+    document.getElementById('itemSelect').value = '';
+    displayOrderItems();
+  }
+
+  function displayOrderItems() {
+    const container = document.getElementById('orderItems');
+    container.innerHTML = '';
+    let subtotal = 0;
+    let count = 0;
+
+    currentOrder.forEach((item, index) => {
+      const itemTotal = item.price * item.orderQuantity;
+      subtotal += itemTotal;
+      count += item.orderQuantity;
+
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'order-item';
+      itemDiv.innerHTML = `
+        <div>
+          <strong>${item.name}</strong><br/>
+          ${item.orderQuantity}x @ ${formatAED(item.price)} = ${formatAED(itemTotal)}
+        </div>
+        <button class="delete-btn" onclick="removeOrderItem(${index})">Remove</button>
+      `;
+      container.appendChild(itemDiv);
+    });
+
+    const tax = calculateTax(subtotal);
+    const total = subtotal + tax;
+
+    document.getElementById('totalItems').textContent = count;
+    document.getElementById('orderSubtotal').textContent = formatAED(subtotal);
+    document.getElementById('orderTax').textContent = formatAED(tax);
+    document.getElementById('orderTotal').textContent = formatAED(total);
+  }
+
+  function removeOrderItem(index) {
+    currentOrder.splice(index, 1);
+    displayOrderItems();
+  }
+
+  async function submitOrder() {
+    const poNumber = document.getElementById('poNumber').value;
+    const orderDate = document.getElementById('orderDate').value;
+    const deliveryNotes = document.getElementById('deliveryNotes').value;
+
+    if (!poNumber || !orderDate || currentOrder.length === 0) {
+      alert('Please fill all fields and add at least one item');
+      return;
+    }
+
+        let subtotal = 0;
+    currentOrder.forEach(item => {
+      subtotal += item.price * item.orderQuantity;
+    });
+
+    const tax = calculateTax(subtotal);
+    const total = subtotal + tax;
+
+    const order = {
+            poNumber,
+      orderDate,
+      deliveryNotes,
+      items: currentOrder,
+      subtotal,
+      tax,
+      total,
+      status: 'Pending',
+      submittedAt: new Date().toLocaleDateString()
+    };
+
+    await createOrder(order);
+
+    showToast(`✅ Order ${poNumber} created - Total: ${formatAED(total)} (includes ${formatAED(tax)} tax)`, 'success');
+    clearForm();
+    await displayOrders();
+
+    // Broadcast update
+    localStorage.setItem('lastUpdate', JSON.stringify({
+      type: 'orders',
+      timestamp: new Date().getTime()
+    }));
+  }
+
+  function clearForm() {
+    document.getElementById('poNumber').value = '';
+    document.getElementById('orderDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('deliveryNotes').value = '';
+    currentOrder = [];
+    document.getElementById('orderItems').innerHTML = '';
+    document.getElementById('totalItems').textContent = '0';
+    document.getElementById('orderSubtotal').textContent = 'AED 0.00';
+    document.getElementById('orderTax').textContent = 'AED 0.00';
+    document.getElementById('orderTotal').textContent = 'AED 0.00';
+  }
+
+  async function displayOrders() {
+    const banner = document.getElementById('apiErrorBanner');
+    if (banner) { banner.style.display = 'none'; banner.textContent = ''; }
+    try {
+    const orders = await fetchOrders();
+    const tbody = document.getElementById('ordersBody');
+    tbody.innerHTML = '';
+
+    orders.slice().reverse().forEach(order => {
+      const itemCount = order.items.reduce((sum, item) => sum + item.orderQuantity, 0);
+      const subtotal = order.subtotal || order.total;
+      const tax = order.tax || 0;
+      
+      const row = `
+        <tr>
+          <td>${order.poNumber}</td>
+          <td>${order.orderDate}</td>
+          <td>${itemCount} items</td>
+          <td>${formatAED(subtotal)}</td>
+          <td>${formatAED(tax)}</td>
+          <td><strong>${formatAED(order.total)}</strong></td>
+          <td><span class="status available">${order.status}</span></td>
+        </tr>
+      `;
+      tbody.innerHTML += row;
+    });
+  }
+
+  function loadUserInfo() {
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (user) {
+      document.getElementById('userName').textContent = user.name || 'User';
+      document.getElementById('userEmail').textContent = user.email;
+      document.getElementById('userAvatar').textContent = (user.name || 'U').charAt(0).toUpperCase();
+    }
+  }
+
+  // Monitor for updates from other pages
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'lastUpdate') {
+      const update = JSON.parse(e.newValue);
+      if (update.type === 'inventory' || update.type === 'orders') {
+        loadOrdersData();
+      }
+    }
+  });
+
+  document.getElementById('toggleSidebar').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('collapsed');
+  });
+
+  // Notification bell functionality
+  document.getElementById('notificationBell').addEventListener('click', function() {
+    showToast('📊 Current Orders Dashboard - All prices in AED', 'info');
+  });
+
+  // Set today's date by default
+  document.getElementById('orderDate').valueAsDate = new Date();
+
+  loadOrdersData();
+  loadUserInfo();
+</script>
+</body>
+</html>

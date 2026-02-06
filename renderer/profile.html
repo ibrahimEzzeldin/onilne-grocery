@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .profile-container { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+    .profile-avatar-section { background: #fff; padding: 30px; border-radius: 8px; text-align: center; }
+    .profile-avatar-large { width: 150px; height: 150px; border-radius: 50%; background: #6a11cb; color: #fff; font-size: 60px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+    .profile-form { background: #fff; padding: 30px; border-radius: 8px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; }
+    .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .button-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+    .success-msg { color: #2e7d32; padding: 12px; background: #c8e6c9; border-radius: 4px; margin-bottom: 15px; display: none; }
+    .account-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee; }
+    .stat-item { text-align: center; }
+    .stat-number { font-size: 24px; font-weight: bold; color: #6a11cb; }
+    .stat-label { color: #666; font-size: 14px; margin-top: 5px; }
+  </style>
+</head>
+<body class="authenticated">
+
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>MyApp</h2>
+    <button class="menu-toggle" id="toggleSidebar">☰</button>
+  </div>
+  
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-link">
+      <span class="nav-icon">📊</span>
+      <span class="nav-text">Dashboard</span>
+    </a>
+    <a href="inventory.html" class="nav-link">
+      <span class="nav-icon">📦</span>
+      <span class="nav-text">Inventory</span>
+    </a>
+    <a href="orders.html" class="nav-link">
+      <span class="nav-icon">🛒</span>
+      <span class="nav-text">Orders</span>
+    </a>
+    <a href="admin.html" class="nav-link">
+      <span class="nav-icon">👨‍💼</span>
+      <span class="nav-text">Admin</span>
+    </a>
+    <a href="profile.html" class="nav-link active">
+      <span class="nav-icon">👤</span>
+      <span class="nav-text">Profile</span>
+    </a>
+    <a href="settings.html" class="nav-link">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-text">Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div id="userInfo" class="user-info">
+      <p id="userName">User Name</p>
+      <p id="userEmail" style="font-size: 12px; color: #999;">user@example.com</p>
+    </div>
+    <a href="logout.html" class="nav-link logout-link">
+      <span class="nav-icon">🚪</span>
+      <span class="nav-text">Logout</span>
+    </a>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="top-bar">
+    <h1>Your Profile</h1>
+    <div style="display: flex; align-items: center;">
+      <div id="backendStatus" class="backend-status">
+        <span class="status-dot"></span>
+        <span class="status-text">Offline</span>
+        <button class="status-retry" onclick="retryBackend()">Retry</button>
+      </div>
+      <div class="notification-bell" id="notificationBell">
+        🔔
+        <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+      </div>
+      <div class="user-avatar" id="userAvatar">U</div>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="profile-container">
+      <div class="profile-avatar-section">
+        <div class="profile-avatar-large" id="largeAvatar">U</div>
+        <h2 id="profileName">User Name</h2>
+        <p id="profileEmail" style="color: #666; margin: 5px 0;">user@example.com</p>
+        <p id="profileRole" style="color: #999; font-size: 14px; margin-top: 10px;">Member Since 2025</p>
+        <button class="action-btn" style="margin-top: 20px; width: 100%;" onclick="changeAvatar()">Change Avatar</button>
+      </div>
+
+      <div class="profile-form">
+        <h2>Edit Profile Information</h2>
+        <div class="success-msg" id="successMsg">✓ Profile updated successfully!</div>
+
+        <form onsubmit="saveProfile(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" id="firstName" required />
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" id="lastName" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="profileEmailInput" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="phone" placeholder="+971 50 123 4567" />
+            </div>
+            <div class="form-group">
+              <label>Job Title</label>
+              <input type="text" id="jobTitle" placeholder="e.g., Store Manager" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="location" placeholder="Dubai, UAE" />
+          </div>
+
+          <div class="form-group">
+            <label>Bio</label>
+            <textarea style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; font-family: Arial, sans-serif; resize: vertical; min-height: 80px;" id="bio" placeholder="Tell us about yourself..."></textarea>
+          </div>
+
+          <div class="button-group">
+            <button type="submit" class="action-btn">Save Changes</button>
+            <button type="button" class="cancel-btn" onclick="discardChanges()">Discard</button>
+          </div>
+        </form>
+
+        <div class="account-stats">
+          <div class="stat-item">
+            <div class="stat-number" id="totalOrders">0</div>
+            <div class="stat-label">Orders Placed</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="totalSpent">AED 0.00</div>
+            <div class="stat-label">Total Spent</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="functions.js"></script>
+<script>
+  initAuthenticatedPage();
+  async function loadProfile() {
+    const user = JSON.parse(localStorage.getItem('currentUser')) || {};
+    const profile = JSON.parse(localStorage.getItem('userProfile')) || {};
+
+    const avatar = document.getElementById('largeAvatar');
+    const avatarSmall = document.getElementById('userAvatar');
+    
+    avatar.textContent = (user.name || 'U').charAt(0).toUpperCase();
+    avatarSmall.textContent = (user.name || 'U').charAt(0).toUpperCase();
+    
+    // Apply saved avatar color
+    if (profile.avatarColor) {
+      avatar.style.background = profile.avatarColor;
+      avatarSmall.style.background = profile.avatarColor;
+    }
+
+    document.getElementById('profileName').textContent = profile.firstName && profile.lastName ? 
+      `${profile.firstName} ${profile.lastName}` : user.name || 'User';
+    document.getElementById('profileEmail').textContent = user.email || 'user@example.com';
+    document.getElementById('userName').textContent = user.name || 'User';
+    document.getElementById('userEmail').textContent = user.email;
+
+    document.getElementById('firstName').value = profile.firstName || '';
+    document.getElementById('lastName').value = profile.lastName || '';
+    document.getElementById('profileEmailInput').value = user.email || '';
+    document.getElementById('phone').value = profile.phone || '';
+    document.getElementById('jobTitle').value = profile.jobTitle || '';
+    document.getElementById('location').value = profile.location || '';
+    document.getElementById('bio').value = profile.bio || '';
+
+    // Load user stats
+    const orders = await fetchOrders();
+    const totalSpent = orders.reduce((sum, order) => sum + order.total, 0);
+    
+    document.getElementById('totalOrders').textContent = orders.length;
+    document.getElementById('totalSpent').textContent = formatAED(totalSpent);
+  }
+
+  function saveProfile(event) {
+    event.preventDefault();
+    
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName = document.getElementById('lastName').value.trim();
+    const email = document.getElementById('profileEmailInput').value.trim();
+    
+    // Validation
+    if (!firstName || !lastName) {
+      showToast('❌ First Name and Last Name are required', 'error');
+      return;
+    }
+    
+    if (!email.includes('@')) {
+      showToast('❌ Please enter a valid email address', 'error');
+      return;
+    }
+    
+    const phone = document.getElementById('phone').value.trim();
+    if (phone && phone.length < 10) {
+      showToast('❌ Please enter a valid phone number', 'error');
+      return;
+    }
+    
+    const profile = {
+      firstName,
+      lastName,
+      phone,
+      jobTitle: document.getElementById('jobTitle').value.trim(),
+      location: document.getElementById('location').value.trim(),
+      bio: document.getElementById('bio').value.trim()
+    };
+
+    localStorage.setItem('userProfile', JSON.stringify(profile));
+    
+    const successMsg = document.getElementById('successMsg');
+    successMsg.style.display = 'block';
+    
+    showToast(`✅ Profile saved: ${profile.firstName} ${profile.lastName}`, 'success');
+
+    setTimeout(() => {
+      successMsg.style.display = 'none';
+    }, 4000);
+
+    loadProfile();
+    
+    // Broadcast update
+    localStorage.setItem('lastUpdate', JSON.stringify({
+      type: 'profile',
+      timestamp: new Date().getTime()
+    }));
+  }
+
+  function discardChanges() {
+    loadProfile();
+    showToast('Changes discarded', 'info');
+  }
+
+  function changeAvatar() {
+    const colors = [
+      { name: 'Purple', hex: '#6a11cb' },
+      { name: 'Blue', hex: '#2196f3' },
+      { name: 'Red', hex: '#f44336' },
+      { name: 'Orange', hex: '#ff9800' },
+      { name: 'Green', hex: '#2e7d32' },
+      { name: 'Pink', hex: '#e91e63' }
+    ];
+    const colorSelection = colors.map((c, i) => `${i + 1}. ${c.name}`).join('\n');
+    const choice = prompt(`Choose avatar color:\n\n${colorSelection}\n\nEnter number (1-6):`);
+    if (choice && choice >= 1 && choice <= 6) {
+      const selectedColor = colors[parseInt(choice) - 1].hex;
+      document.getElementById('largeAvatar').style.background = selectedColor;
+      document.getElementById('userAvatar').style.background = selectedColor;
+      const profile = JSON.parse(localStorage.getItem('userProfile')) || {};
+      profile.avatarColor = selectedColor;
+      localStorage.setItem('userProfile', JSON.stringify(profile));
+      showToast(`✅ Avatar color changed to ${colors[parseInt(choice) - 1].name}`, 'success');
+    } else if (choice) {
+      showToast('❌ Invalid selection', 'error');
+    }
+  }
+
+  function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `notification-toast ${type}`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+      setTimeout(() => toast.remove(), 3000);
+    }, 100);
+  }
+
+  document.getElementById('toggleSidebar').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('collapsed');
+  });
+
+  document.getElementById('notificationBell').addEventListener('click', function() {
+    showToast('📱 No new profile notifications', 'info');
+  });
+
+  loadProfile();
+</script>
+</body>
+</html>

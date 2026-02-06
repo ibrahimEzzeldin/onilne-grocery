@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logout</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="menu-container">
+  <div class="menu-header">
+    <a href="index.html" class="back-link">← Home</a>
+    <span>Logout</span>
+    <div></div>
+  </div>
+
+  <div class="page-content">
+    <h2>Logout Confirmation</h2>
+    <p>Are you sure you want to logout from your account?</p>
+    <p>You will be returned to the login page.</p>
+    <button class="logout-btn" onclick="localStorage.removeItem('currentUser'); alert('Logged out successfully!'); window.location.href='sign in.html';">Confirm Logout</button>
+    <button class="cancel-btn" onclick="window.location.href='index.html';">Cancel</button>
+  </div>
+</div>
+
+<script src="functions.js"></script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .settings-container { max-width: 600px; }
+    .settings-section { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    .settings-section h3 { margin-top: 0; color: #333; border-bottom: 2px solid #6a11cb; padding-bottom: 10px; }
+    .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee; }
+    .setting-item:last-child { border-bottom: none; }
+    .setting-label { color: #333; font-weight: 500; }
+    .setting-description { color: #999; font-size: 12px; margin-top: 4px; }
+    .toggle-switch { width: 50px; height: 24px; background: #ccc; border-radius: 12px; cursor: pointer; position: relative; transition: 0.3s; }
+    .toggle-switch.active { background: #2e7d32; }
+    .toggle-switch::after { content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: 0.3s; }
+    .toggle-switch.active::after { left: 28px; }
+    .setting-select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
+    .danger-zone { background: #ffebee; border-left: 4px solid #d32f2f; padding: 20px; border-radius: 4px; margin-top: 20px; }
+    .danger-btn { background: #d32f2f; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+    .danger-btn:hover { background: #b71c1c; }
+  </style>
+</head>
+<body class="authenticated">
+
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>MyApp</h2>
+    <button class="menu-toggle" id="toggleSidebar">☰</button>
+  </div>
+  
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-link">
+      <span class="nav-icon">📊</span>
+      <span class="nav-text">Dashboard</span>
+    </a>
+    <a href="inventory.html" class="nav-link">
+      <span class="nav-icon">📦</span>
+      <span class="nav-text">Inventory</span>
+    </a>
+    <a href="orders.html" class="nav-link">
+      <span class="nav-icon">🛒</span>
+      <span class="nav-text">Orders</span>
+    </a>
+    <a href="admin.html" class="nav-link">
+      <span class="nav-icon">👨‍💼</span>
+      <span class="nav-text">Admin</span>
+    </a>
+    <a href="profile.html" class="nav-link">
+      <span class="nav-icon">👤</span>
+      <span class="nav-text">Profile</span>
+    </a>
+    <a href="settings.html" class="nav-link active">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-text">Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div id="userInfo" class="user-info">
+      <p id="userName">User Name</p>
+      <p id="userEmail" style="font-size: 12px; color: #999;">user@example.com</p>
+    </div>
+    <a href="logout.html" class="nav-link logout-link">
+      <span class="nav-icon">🚪</span>
+      <span class="nav-text">Logout</span>
+    </a>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="top-bar">
+    <h1>Settings</h1>
+    <div style="display: flex; align-items: center;">
+      <div class="notification-bell" id="notificationBell">
+        🔔
+        <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+      </div>
+      <div class="user-avatar" id="userAvatar">U</div>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="settings-container">
+      <!-- Notification Settings -->
+      <div class="settings-section">
+        <h3>🔔 Notifications</h3>
+        
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Email Notifications</div>
+            <div class="setting-description">Receive updates via email</div>
+          </div>
+          <div class="toggle-switch active" id="emailNotif" onclick="toggleSetting('emailNotif', 'email_notifications')"></div>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Order Updates</div>
+            <div class="setting-description">Get notified about your orders</div>
+          </div>
+          <div class="toggle-switch active" id="orderNotif" onclick="toggleSetting('orderNotif', 'order_notifications')"></div>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Inventory Alerts</div>
+            <div class="setting-description">Alert when items are low in stock</div>
+          </div>
+          <div class="toggle-switch active" id="inventoryAlert" onclick="toggleSetting('inventoryAlert', 'inventory_alerts')"></div>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Marketing Emails</div>
+            <div class="setting-description">Promotional offers and deals</div>
+          </div>
+          <div class="toggle-switch" id="marketingEmail" onclick="toggleSetting('marketingEmail', 'marketing_emails')"></div>
+        </div>
+      </div>
+
+      <!-- Display Settings -->
+      <div class="settings-section">
+        <h3>🎨 Display</h3>
+        
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Theme</div>
+            <div class="setting-description">Choose your preferred theme</div>
+          </div>
+          <select class="setting-select" id="themeSelect" onchange="changeSetting('theme', this.value)">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="auto">Auto</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Language</div>
+            <div class="setting-description">Select your language</div>
+          </div>
+          <select class="setting-select" id="languageSelect" onchange="changeSetting('language', this.value)">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+            <option value="ur">اردو</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Currency</div>
+            <div class="setting-description">Display prices in</div>
+          </div>
+          <select class="setting-select" id="currencySelect" onchange="changeSetting('currency', this.value)">
+            <option value="AED">AED (UAE Dirham)</option>
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Security Settings -->
+      <div class="settings-section">
+        <h3>🔒 Security</h3>
+        
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Two-Factor Authentication</div>
+            <div class="setting-description">Enhance your account security</div>
+          </div>
+          <button class="action-btn" onclick="enableTwoFactor()" style="padding: 8px 16px; font-size: 14px;">Enable</button>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Change Password</div>
+            <div class="setting-description">Update your password</div>
+          </div>
+          <button class="action-btn" onclick="changePassword()" style="padding: 8px 16px; font-size: 14px;">Change</button>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Active Sessions</div>
+            <div class="setting-description">Manage your login sessions</div>
+          </div>
+          <button class="action-btn" onclick="manageSessions()" style="padding: 8px 16px; font-size: 14px;">Manage</button>
+        </div>
+      </div>
+
+      <!-- Privacy Settings -->
+      <div class="settings-section">
+        <h3>👁️ Privacy</h3>
+        
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Profile Visibility</div>
+            <div class="setting-description">Who can see your profile</div>
+          </div>
+          <select class="setting-select" id="privacySelect" onchange="changeSetting('privacy', this.value)">
+            <option value="public">Public</option>
+            <option value="private">Private</option>
+            <option value="friends">Friends Only</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">Data Collection</div>
+            <div class="setting-description">Allow analytics tracking</div>
+          </div>
+          <div class="toggle-switch active" id="dataCollection" onclick="toggleSetting('dataCollection', 'data_collection')"></div>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="danger-zone">
+        <h3>⚠️ Danger Zone</h3>
+        <p style="color: #d32f2f; margin-bottom: 15px;">These actions cannot be undone. Please proceed with caution.</p>
+        
+        <button class="danger-btn" onclick="resetAppData()">Reset All Data</button>
+        <p style="color: #666; font-size: 12px; margin-top: 10px;">Delete all app data and reset to default state.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="functions.js"></script>
+<script>
+  initAuthenticatedPage();
+  function loadSettings() {
+    const user = JSON.parse(localStorage.getItem('currentUser')) || {};
+    const settings = JSON.parse(localStorage.getItem('appSettings')) || {};
+
+    document.getElementById('userName').textContent = user.name || 'User';
+    document.getElementById('userEmail').textContent = user.email;
+    document.getElementById('userAvatar').textContent = (user.name || 'U').charAt(0).toUpperCase();
+
+    // Load theme
+    if (settings.theme) document.getElementById('themeSelect').value = settings.theme;
+    // Load language
+    if (settings.language) document.getElementById('languageSelect').value = settings.language;
+    // Load currency
+    if (settings.currency) document.getElementById('currencySelect').value = settings.currency;
+    // Load privacy
+    if (settings.privacy) document.getElementById('privacySelect').value = settings.privacy;
+  }
+
+  function toggleSetting(elementId, settingKey) {
+    const element = document.getElementById(elementId);
+    element.classList.toggle('active');
+    
+    const settings = JSON.parse(localStorage.getItem('appSettings')) || {};
+    settings[settingKey] = element.classList.contains('active');
+    localStorage.setItem('appSettings', JSON.stringify(settings));
+
+    const status = element.classList.contains('active') ? 'enabled' : 'disabled';
+    showToast(`✓ Setting ${status}`, 'success');
+  }
+
+  function changeSetting(settingKey, value) {
+    const settings = JSON.parse(localStorage.getItem('appSettings')) || {};
+    settings[settingKey] = value;
+    localStorage.setItem('appSettings', JSON.stringify(settings));
+    if (settingKey === 'theme') {
+      applyTheme(value);
+      showToast(`✅ Theme changed to ${value}`, 'success');
+    } else if (settingKey === 'language') {
+      showToast(`✅ Language changed to ${value === 'en' ? 'English' : value === 'ar' ? 'العربية' : 'اردو'}`, 'success');
+    } else if (settingKey === 'currency') {
+      showToast(`✅ Currency changed to ${value}`, 'success');
+    } else if (settingKey === 'privacy') {
+      showToast(`✅ Profile visibility set to ${value}`, 'success');
+    } else {
+      showToast(`✓ ${settingKey.charAt(0).toUpperCase() + settingKey.slice(1)} changed to ${value}`, 'success');
+    }
+  }
+
+  function applyTheme(theme) {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      document.body.style.background = '#1a1a1a';
+      document.body.style.color = '#ffffff';
+      document.querySelectorAll('.settings-section').forEach(el => {
+        el.style.background = '#2a2a2a';
+        el.style.color = '#ffffff';
+      });
+    } else if (theme === 'light') {
+      document.body.style.background = '#f5f5f5';
+      document.body.style.color = '#000000';
+      document.querySelectorAll('.settings-section').forEach(el => {
+        el.style.background = '#ffffff';
+        el.style.color = '#000000';
+      });
+    } else {
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark ? 'dark' : 'light');
+    }
+  }
+
+  function enableTwoFactor() {
+    const settings = JSON.parse(localStorage.getItem('appSettings')) || {};
+    const mfaEnabled = settings.mfa_enabled || false;
+    
+    if (!mfaEnabled) {
+      const phone = prompt('Enter your phone number for 2FA:\n(e.g., +971 50 123 4567)');
+      if (phone && phone.length >= 10) {
+        settings.mfa_enabled = true;
+        settings.mfa_phone = phone;
+        localStorage.setItem('appSettings', JSON.stringify(settings));
+        showToast(`✅ 2FA enabled! Code sent to ${phone}`, 'success');
+        const btn = event.target;
+        btn.textContent = 'Disable';
+        btn.style.background = '#d32f2f';
+      } else if (phone) {
+        showToast('❌ Please enter a valid phone number', 'error');
+      }
+    } else {
+      settings.mfa_enabled = false;
+      delete settings.mfa_phone;
+      localStorage.setItem('appSettings', JSON.stringify(settings));
+      showToast('✓ Two-Factor Authentication disabled', 'success');
+      const btn = event.target;
+      btn.textContent = 'Enable';
+      btn.style.background = '';
+    }
+  }
+
+  function changePassword() {
+    const currentPassword = prompt('Enter current password:');
+    if (!currentPassword) return;
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (currentPassword !== user.password) {
+      showToast('❌ Current password is incorrect', 'error');
+      return;
+    }
+    const newPassword = prompt('Enter new password (minimum 6 characters):');
+    if (!newPassword) return;
+    if (newPassword.length < 6) {
+      showToast('❌ Password must be at least 6 characters', 'error');
+      return;
+    }
+    const confirmPassword = prompt('Confirm new password:');
+    if (confirmPassword !== newPassword) {
+      showToast('❌ Passwords do not match', 'error');
+      return;
+    }
+    user.password = newPassword;
+    localStorage.setItem('currentUser', JSON.stringify(user));
+    showToast('✅ Password changed successfully!', 'success');
+  }
+
+  function manageSessions() {
+    const settings = JSON.parse(localStorage.getItem('appSettings')) || {};
+    const sessions = settings.active_sessions || [
+      { device: 'Current Device (Chrome)', location: 'Dubai, UAE', lastActive: 'Just now', id: 1 },
+      { device: 'iPhone (Safari)', location: 'Dubai, UAE', lastActive: '2 hours ago', id: 2 }
+    ];
+    let msg = '📱 Active Sessions:\n\n';
+    sessions.forEach((session, index) => {
+      msg += `${index + 1}. ${session.device}\n   Location: ${session.location}\n   Last active: ${session.lastActive}\n\n`;
+    });
+    alert(msg);
+    const logout = confirm('Logout from all other sessions?');
+    if (logout) {
+      settings.active_sessions = [{ device: 'Current Device', location: 'Dubai, UAE', lastActive: 'Just now', id: 1 }];
+      localStorage.setItem('appSettings', JSON.stringify(settings));
+      showToast('✅ Logged out from other sessions', 'success');
+    }
+  }
+
+  function resetAppData() {
+    if (confirm('⚠️ Warning: This will delete ALL app data including orders, inventory, and settings. This action cannot be undone. Are you sure?')) {
+      if (confirm('This is irreversible. Type "RESET" to confirm:')) {
+        const confirm2 = prompt('Type RESET to confirm:');
+        if (confirm2 === 'RESET') {
+          localStorage.removeItem('orders');
+          localStorage.removeItem('inventory');
+          localStorage.removeItem('appSettings');
+          localStorage.removeItem('notifications');
+          localStorage.removeItem('userProfile');
+          showToast('🔄 All data has been reset', 'info');
+          setTimeout(() => window.location.href = 'index.html', 2000);
+        }
+      }
+    }
+  }
+
+  function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `notification-toast ${type}`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+      setTimeout(() => toast.remove(), 3000);
+    }, 100);
+  }
+
+  document.getElementById('toggleSidebar').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('collapsed');
+  });
+
+  document.getElementById('notificationBell').addEventListener('click', function() {
+    showToast('⚙️ Settings updated successfully', 'info');
+  });
+
+  loadSettings();
+  
+  // Apply saved theme on load
+  const settings = JSON.parse(localStorage.getItem('appSettings')) || {};
+  if (settings.theme) {
+    applyTheme(settings.theme);
+  }
+  
+  // Update MFA button if enabled
+  if (settings.mfa_enabled) {
+    const mfaBtn = document.querySelector('[onclick="enableTwoFactor()"]');
+    if (mfaBtn) {
+      mfaBtn.textContent = 'Disable';
+      mfaBtn.style.background = '#d32f2f';
+    }
+  }
+
+</script>
+</body>
+</html>

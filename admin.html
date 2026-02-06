@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .stat-card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .stat-number { font-size: 28px; font-weight: bold; color: #6a11cb; margin: 10px 0; }
+    .stat-label { color: #666; font-size: 14px; }
+    .admin-section { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    .data-table th { background: #f5f5f5; font-weight: bold; }
+    .action-cell { display: flex; gap: 5px; }
+    .approve-btn { background: #2e7d32; color: white; padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; }
+    .approve-btn:hover { background: #1b5e20; }
+    .reject-btn { background: #d32f2f; color: white; padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; }
+    .reject-btn:hover { background: #b71c1c; }
+    .low-stock { color: #d32f2f; font-weight: bold; }
+    .high-stock { color: #2e7d32; }
+  </style>
+</head>
+<body class="authenticated">
+
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>MyApp</h2>
+    <button class="menu-toggle" id="toggleSidebar">☰</button>
+  </div>
+  
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-link">
+      <span class="nav-icon">📊</span>
+      <span class="nav-text">Dashboard</span>
+    </a>
+    <a href="inventory.html" class="nav-link">
+      <span class="nav-icon">📦</span>
+      <span class="nav-text">Inventory</span>
+    </a>
+    <a href="orders.html" class="nav-link">
+      <span class="nav-icon">🛒</span>
+      <span class="nav-text">Orders</span>
+    </a>
+    <a href="admin.html" class="nav-link active">
+      <span class="nav-icon">👨‍💼</span>
+      <span class="nav-text">Admin</span>
+    </a>
+    <a href="profile.html" class="nav-link">
+      <span class="nav-icon">👤</span>
+      <span class="nav-text">Profile</span>
+    </a>
+    <a href="settings.html" class="nav-link">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-text">Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div id="userInfo" class="user-info">
+      <p id="userName">User Name</p>
+      <p id="userEmail" style="font-size: 12px; color: #999;">user@example.com</p>
+    </div>
+    <a href="logout.html" class="nav-link logout-link">
+      <span class="nav-icon">🚪</span>
+      <span class="nav-text">Logout</span>
+    </a>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="top-bar">
+    <h1>Store Manager Dashboard</h1>
+    <div style="display: flex; align-items: center;">
+      <div class="notification-bell" id="notificationBell">
+        🔔
+        <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+      </div>
+      <div class="user-avatar" id="userAvatar">U</div>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <!-- Statistics -->
+    <div class="dashboard-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-number" id="totalOrders">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Orders</div>
+        <div class="stat-number" id="pendingOrders">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-number" id="totalRevenue">AED 0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Low Stock Items</div>
+        <div class="stat-number" id="lowStockCount">0</div>
+      </div>
+    </div>
+
+    <!-- Order Management -->
+    <div class="admin-section">
+      <h2>🛒 Order Management</h2>
+      <table class="data-table" id="ordersTable">
+        <thead>
+          <tr>
+            <th>PO Number</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Delivery Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Inventory Status -->
+    <div class="admin-section">
+      <h2>📦 Inventory Management</h2>
+      <div style="margin-bottom: 20px;">
+        <h3>Quick Price Update</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; margin-bottom: 15px;">
+          <select id="itemToUpdate">
+            <option value="">-- Select Item --</option>
+          </select>
+          <input type="number" id="newPrice" placeholder="New Price (AED)" step="0.01" />
+          <input type="number" id="newQuantity" placeholder="New Quantity" />
+          <button class="action-btn" onclick="updatePriceAndQuantity()">Update</button>
+        </div>
+      </div>
+
+      <table class="data-table" id="inventoryTable">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Price (AED)</th>
+            <th>Stock Level</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="inventoryBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Sales Report -->
+    <div class="admin-section">
+      <h2>📈 Sales Summary & Reports</h2>
+      <div style="margin-bottom: 20px;">
+        <button class="action-btn" onclick="generateTaxReportPDF()" style="margin-right: 10px;">📄 Generate Tax Report (PDF)</button>
+        <button class="action-btn" onclick="generateInventoryReport()">📋 Inventory Report</button>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+          <p><strong>This Month Revenue:</strong> <span id="monthRevenue">AED 0.00</span></p>
+          <p><strong>Average Order Value:</strong> <span id="avgOrderValue">AED 0.00</span></p>
+        </div>
+        <div>
+          <p><strong>Total Customers:</strong> <span id="totalCustomers">0</span></p>
+          <p><strong>Most Ordered Item:</strong> <span id="topItem">N/A</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="functions.js"></script>
+<script>
+  initAuthenticatedPage();
+  function loadDashboard() {
+    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+    const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+
+    // Calculate statistics
+    const totalOrders = orders.length;
+    const pendingOrders = orders.filter(o => o.status === 'Pending').length;
+    const totalRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+    const lowStockItems = inventory.filter(i => i.quantity <= 10).length;
+
+    document.getElementById('totalOrders').textContent = totalOrders;
+    document.getElementById('pendingOrders').textContent = pendingOrders;
+    document.getElementById('totalRevenue').textContent = formatAED(totalRevenue);
+    document.getElementById('lowStockCount').textContent = lowStockItems;
+
+    // Display orders
+    const ordersBody = document.getElementById('ordersBody');
+    ordersBody.innerHTML = '';
+    orders.slice().reverse().forEach(order => {
+      const itemCount = order.items.reduce((sum, item) => sum + item.orderQuantity, 0);
+      const total = order.total || order.subtotal;
+      const tax = order.tax || 0;
+      
+      const row = `
+        <tr>
+          <td>${order.poNumber}</td>
+          <td>${order.orderDate}</td>
+          <td>${itemCount} items</td>
+          <td>${formatAED(total)}</td>
+          <td>
+            <select onchange="updateOrderStatus('${order.poNumber}', this.value)">
+              <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Processing" ${order.status === 'Processing' ? 'selected' : ''}>Processing</option>
+              <option value="Shipped" ${order.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+              <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+          </td>
+          <td>${order.deliveryNotes || 'N/A'}</td>
+          <td>
+            <button class="approve-btn" onclick="updateOrderStatusWithNotif('${order.poNumber}', 'Shipped')">Ship</button>
+          </td>
+        </tr>
+      `;
+      ordersBody.innerHTML += row;
+    });
+
+    // Display inventory status
+    const inventoryBody = document.getElementById('inventoryBody');
+    inventoryBody.innerHTML = '';
+    inventory.forEach(item => {
+      const statusClass = item.quantity > 20 ? 'high-stock' : item.quantity > 10 ? '' : 'low-stock';
+      const statusText = item.quantity > 20 ? '✓ Good' : item.quantity > 10 ? '⚠ Low' : '✗ Critical';
+      
+      const row = `
+        <tr>
+          <td>${item.name}</td>
+          <td>${item.category}</td>
+          <td>${formatAED(item.price)}</td>
+          <td class="${statusClass}">${item.quantity}</td>
+          <td>${statusText}</td>
+          <td>
+            <button class="action-btn" onclick="restockItem(${item.id})">Restock</button>
+          </td>
+        </tr>
+      `;
+      inventoryBody.innerHTML += row;
+    });
+
+    // Calculate additional statistics
+    document.getElementById('monthRevenue').textContent = formatAED(totalRevenue);
+    document.getElementById('avgOrderValue').textContent = totalOrders > 0 ? formatAED(totalRevenue / totalOrders) : 'AED 0.00';
+    document.getElementById('totalCustomers').textContent = orders.length;
+
+    // Find most ordered item
+    let itemCounts = {};
+    orders.forEach(order => {
+      order.items.forEach(item => {
+        itemCounts[item.name] = (itemCounts[item.name] || 0) + item.orderQuantity;
+      });
+    });
+
+    const topItem = Object.keys(itemCounts).reduce((a, b) => 
+      itemCounts[a] > itemCounts[b] ? a : b, 'N/A');
+    document.getElementById('topItem').textContent = topItem;
+  }
+
+  function generateInventoryReport() {
+    const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+    const totalValue = inventory.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    
+    let report = `=== INVENTORY REPORT ===\n\n`;
+    report += `Generated: ${new Date().toLocaleString()}\n\n`;
+    report += `TOTAL ITEMS IN STOCK: ${inventory.length}\n`;
+    report += `TOTAL INVENTORY VALUE: ${formatAED(totalValue)}\n\n`;
+    report += `ITEM DETAILS:\n`;
+    report += `${'Item'.padEnd(20)} ${'Category'.padEnd(15)} ${'Price'.padEnd(12)} ${'Qty'.padEnd(8)} ${'Status'}\n`;
+    report += `-`.repeat(70) + `\n`;
+    
+    inventory.forEach(item => {
+      const status = item.quantity > 20 ? 'Good' : item.quantity > 10 ? 'Low' : 'Critical';
+      report += `${item.name.padEnd(20)} ${item.category.padEnd(15)} ${formatAED(item.price).padEnd(12)} ${String(item.quantity).padEnd(8)} ${status}\n`;
+    });
+
+    const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `inventory-report-${new Date().toISOString().split('T')[0]}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    showToast('📋 Inventory Report Generated', 'success');
+  }
+
+  function updateOrderStatusWithNotif(poNumber, status) {
+    updateOrderStatus(poNumber, status);
+    showAdminNotification(`Order ${poNumber} marked as ${status}`, 'orders');
+  }
+
+  function updateOrderStatus(poNumber, status) {
+    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+    const order = orders.find(o => o.poNumber === poNumber);
+    if (order) {
+      order.status = status;
+      localStorage.setItem('orders', JSON.stringify(orders));
+      loadDashboard();
+      
+      // Broadcast update
+      localStorage.setItem('lastUpdate', JSON.stringify({
+        type: 'orders',
+        timestamp: new Date().getTime()
+      }));
+    }
+  }
+
+  function showAdminNotification(message, type) {
+    showToast(message, 'success');
+  }
+
+  function restockItem(itemId) {
+    const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+    const item = inventory.find(i => i.id === itemId);
+    if (item) {
+      const amount = prompt(`Add quantity to ${item.name}:`, '10');
+      if (amount) {
+        item.quantity += parseInt(amount);
+        localStorage.setItem('inventory', JSON.stringify(inventory));
+        loadDashboard();
+        showToast(`✅ Restocked ${item.name} with ${amount} units`, 'success');
+        
+        // Broadcast update
+        localStorage.setItem('lastUpdate', JSON.stringify({
+          type: 'inventory',
+          timestamp: new Date().getTime()
+        }));
+      }
+    }
+  }
+
+  function updatePriceAndQuantity() {
+    const itemId = parseInt(document.getElementById('itemToUpdate').value);
+    const newPrice = parseFloat(document.getElementById('newPrice').value);
+    const newQuantity = parseInt(document.getElementById('newQuantity').value);
+
+    if (!itemId || !newPrice || newQuantity === undefined) {
+      alert('Please select item and enter valid price and quantity');
+      return;
+    }
+
+    const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+    const item = inventory.find(i => i.id === itemId);
+
+    if (!item) {
+      alert('Item not found');
+      return;
+    }
+
+    const oldPrice = item.price;
+    const oldQty = item.quantity;
+
+    item.price = newPrice;
+    item.quantity = newQuantity;
+
+    localStorage.setItem('inventory', JSON.stringify(inventory));
+    loadDashboard();
+    populateItemDropdown();
+
+    showToast(`✅ Updated ${item.name}: Price ${formatAED(oldPrice)} → ${formatAED(newPrice)}, Qty ${oldQty} → ${newQuantity}`, 'success');
+    document.getElementById('newPrice').value = '';
+    document.getElementById('newQuantity').value = '';
+    document.getElementById('itemToUpdate').value = '';
+
+    // Broadcast update
+    localStorage.setItem('lastUpdate', JSON.stringify({
+      type: 'inventory',
+      timestamp: new Date().getTime()
+    }));
+  }
+
+  function populateItemDropdown() {
+    const inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+    const select = document.getElementById('itemToUpdate');
+    select.innerHTML = '<option value="">-- Select Item --</option>';
+    inventory.forEach(item => {
+      const option = document.createElement('option');
+      option.value = item.id;
+      option.textContent = `${item.name} (Current: ${formatAED(item.price)}, Stock: ${item.quantity})`;
+      select.appendChild(option);
+    });
+  }
+
+  function viewOrderDetails(poNumber) {
+    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+    const order = orders.find(o => o.poNumber === poNumber);
+    if (order) {
+      let details = `Order: ${order.poNumber}\nDate: ${order.orderDate}\nStatus: ${order.status}\n\nItems:\n`;
+      order.items.forEach(item => {
+        details += `- ${item.name} x${item.orderQuantity} @ ${formatAED(item.price)}\n`;
+      });
+      const subtotal = order.subtotal || order.total;
+      const tax = order.tax || 0;
+      details += `\nSubtotal: ${formatAED(subtotal)}\nTax (5%): ${formatAED(tax)}\nTotal: ${formatAED(order.total)}\nDelivery Notes: ${order.deliveryNotes}`;
+      alert(details);
+    }
+  }
+
+  // Monitor for updates from other pages
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'lastUpdate') {
+      const update = JSON.parse(e.newValue);
+      if (update.type === 'inventory' || update.type === 'orders') {
+        loadDashboard();
+        populateItemDropdown();
+      }
+    }
+  });
+
+  function loadUserInfo() {
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (user) {
+      document.getElementById('userName').textContent = user.name || 'User';
+      document.getElementById('userEmail').textContent = user.email;
+      document.getElementById('userAvatar').textContent = (user.name || 'U').charAt(0).toUpperCase();
+    }
+  }
+
+  document.getElementById('toggleSidebar').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('collapsed');
+  });
+
+  loadUserInfo();
+  loadDashboard();
+  populateItemDropdown();
+</script>
+</body>
+</html>

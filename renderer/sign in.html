@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Register</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-error {
+      color: #d32f2f;
+      font-size: 12px;
+      margin-top: 5px;
+      display: none;
+    }
+    .auth-success {
+      color: #2e7d32;
+      font-size: 12px;
+      margin-top: 5px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="container">
+  <div class="form-container sign-up">
+    <form id="signupForm">
+      <h1>Create Account</h1>
+      <input type="text" id="signupName" placeholder="Full Name" required>
+      <input type="email" id="signupEmail" placeholder="Email" required>
+      <input type="password" id="signupPassword" placeholder="Password" required>
+      <input type="password" id="signupConfirm" placeholder="Confirm Password" required>
+      <div class="auth-error" id="signupError"></div>
+      <div class="auth-success" id="signupSuccess"></div>
+      <button type="submit">Sign Up</button>
+    </form>
+  </div>
+
+  <div class="form-container sign-in">
+    <form id="signinForm">
+      <h1>Welcome Back</h1>
+      <input type="email" id="signinEmail" placeholder="Email" required>
+      <input type="password" id="signinPassword" placeholder="Password" required>
+      <div class="auth-error" id="signinError"></div>
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
+
+  <div class="overlay-container">
+    <div class="overlay">
+      <div class="overlay-panel overlay-left">
+        <h1>Welcome Back!</h1>
+        <p>Sign in to access your dashboard and manage your account</p>
+        <button class="ghost" id="signIn" type="button">Sign In</button>
+      </div>
+      <div class="overlay-panel overlay-right">
+        <h1>Hello, Friend!</h1>
+        <p>Create an account to get started</p>
+        <button class="ghost" id="signUp" type="button">Sign Up</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="functions.js"></script>
+<script>
+  // Auth with API
+// Handle Sign In
+document.getElementById('signinForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById('signinEmail').value;
+  const password = document.getElementById('signinPassword').value;
+  const errorDiv = document.getElementById('signinError');
+
+  errorDiv.style.display = 'none';
+
+  try {
+    const user = await signInApi({ email, password });
+    localStorage.setItem('currentUser', JSON.stringify(user));
+    alert('Login successful! Redirecting to dashboard...');
+    window.location.href = 'index.html';
+  } catch (err) {
+    errorDiv.textContent = err.message || 'Invalid email or password.';
+    errorDiv.style.display = 'block';
+  }
+});
+
+// Handle Sign Up
+document.getElementById('signupForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById('signupName').value;
+  const email = document.getElementById('signupEmail').value;
+  const password = document.getElementById('signupPassword').value;
+  const confirm = document.getElementById('signupConfirm').value;
+  const errorDiv = document.getElementById('signupError');
+  const successDiv = document.getElementById('signupSuccess');
+
+  errorDiv.style.display = 'none';
+  successDiv.style.display = 'none';
+
+  if (password !== confirm) {
+    errorDiv.textContent = 'Passwords do not match';
+    errorDiv.style.display = 'block';
+    return;
+  }
+
+  if (password.length < 6) {
+    errorDiv.textContent = 'Password must be at least 6 characters';
+    errorDiv.style.display = 'block';
+    return;
+  }
+
+  try {
+    const user = await signUpApi({ name, email, password });
+    successDiv.textContent = 'Account created successfully! Signing you in...';
+    successDiv.style.display = 'block';
+
+    setTimeout(() => {
+      localStorage.setItem('currentUser', JSON.stringify(user));
+      window.location.href = 'index.html';
+    }, 1000);
+  } catch (err) {
+    errorDiv.textContent = err.message || 'Email already registered';
+    errorDiv.style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Main Menu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>MyApp</h2>
+    <button class="menu-toggle" id="toggleSidebar">☰</button>
+  </div>
+  
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-link active">
+      <span class="nav-icon">📊</span>
+      <span class="nav-text">Dashboard</span>
+    </a>
+    <a href="inventory.html" class="nav-link">
+      <span class="nav-icon">📦</span>
+      <span class="nav-text">Inventory</span>
+    </a>
+    <a href="orders.html" class="nav-link">
+      <span class="nav-icon">🛒</span>
+      <span class="nav-text">Orders</span>
+    </a>
+    <a href="admin.html" class="nav-link">
+      <span class="nav-icon">👨‍💼</span>
+      <span class="nav-text">Admin</span>
+    </a>
+    <a href="profile.html" class="nav-link">
+      <span class="nav-icon">👤</span>
+      <span class="nav-text">Profile</span>
+    </a>
+    <a href="settings.html" class="nav-link">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-text">Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div id="userInfo" class="user-info">
+      <p id="userName">User Name</p>
+      <p id="userEmail" style="font-size: 12px; color: #999;">user@example.com</p>
+    </div>
+    <a href="logout.html" class="nav-link logout-link">
+      <span class="nav-icon">🚪</span>
+      <span class="nav-text">Logout</span>
+    </a>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="top-bar">
+    <h1>Welcome to Your Dashboard</h1>
+    <div style="display: flex; align-items: center;">
+      <div id="backendStatus" class="backend-status">
+        <span class="status-dot"></span>
+        <span class="status-text">Offline</span>
+        <button class="status-retry" onclick="retryBackend()">Retry</button>
+      </div>
+      <div class="notification-bell" id="notificationBell">
+        🔔
+        <div class="notification-badge" id="notificationBadge" style="display: none;">0</div>
+      </div>
+      <div class="user-avatar" id="userAvatar">U</div>
+    </div>
+  </div>
+
+  <!-- Notification Panel -->
+  <div class="notification-panel" id="notificationPanel">
+    <div class="notification-header">
+      <h3>Notifications</h3>
+      <button class="clear-btn" onclick="clearAllNotifications()">Clear All</button>
+    </div>
+
+    <!-- Notification Toggles -->
+    <div class="notification-toggle">
+      <span class="toggle-label">📧 Order Notifications</span>
+      <div class="toggle-switch active" id="orderNotifToggle" onclick="toggleNotification('orders')"></div>
+    </div>
+    <div class="notification-toggle">
+      <span class="toggle-label">📦 Inventory Alerts</span>
+      <div class="toggle-switch active" id="inventoryNotifToggle" onclick="toggleNotification('inventory')"></div>
+    </div>
+    <div class="notification-toggle">
+      <span class="toggle-label">👤 Account Updates</span>
+      <div class="toggle-switch active" id="accountNotifToggle" onclick="toggleNotification('account')"></div>
+    </div>
+    <div class="notification-toggle">
+      <span class="toggle-label">📊 Reports</span>
+      <div class="toggle-switch active" id="reportNotifToggle" onclick="toggleNotification('reports')"></div>
+    </div>
+
+    <div id="notificationsList">
+      <div class="notification-empty">No notifications yet</div>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div id="apiErrorBanner" class="api-error-banner" style="display:none;"></div>
+    <!-- Real-time Dashboard Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 30px;">
+      <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div style="color: #666; font-size: 14px; margin-bottom: 10px;">📦 Total Orders</div>
+        <div style="font-size: 28px; font-weight: bold; color: #6a11cb;" id="dashTotalOrders">0</div>
+      </div>
+      <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div style="color: #666; font-size: 14px; margin-bottom: 10px;">💰 Total Revenue (AED)</div>
+        <div style="font-size: 28px; font-weight: bold; color: #2e7d32;" id="dashTotalRevenue">AED 0.00</div>
+      </div>
+      <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div style="color: #666; font-size: 14px; margin-bottom: 10px;">📊 Items in Stock</div>
+        <div style="font-size: 28px; font-weight: bold; color: #1976d2;" id="dashTotalItems">0</div>
+      </div>
+      <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div style="color: #666; font-size: 14px; margin-bottom: 10px;">⚠️ Low Stock Items</div>
+        <div style="font-size: 28px; font-weight: bold; color: #d32f2f;" id="dashLowStock">0</div>
+      </div>
+    </div>
+
+    <h2>Quick Start</h2>
+    <p>Select an option from the sidebar to navigate or use the action buttons below.</p>
+    
+    <div class="quick-actions">
+      <button class="quick-btn" onclick="navigateAndNotify('inventory.html', '📦 Inventory', 'Navigated to Inventory Management')">📦 View Inventory</button>
+      <button class="quick-btn" onclick="navigateAndNotify('orders.html', '🛒 Orders', 'Opened Order Creation Form')">🛒 Create Order</button>
+      <button class="quick-btn" onclick="navigateAndNotify('admin.html', '👨‍💼 Admin', 'Accessed Manager Dashboard')">👨‍💼 Manager Dashboard</button>
+      <button class="quick-btn" onclick="navigateAndNotify('admin.html', '📊 Reports', 'Opened Reports', 'reports')">📊 Generate Report</button>
+    </div>
+
+    <div style="margin-top: 30px; background: #fff; padding: 20px; border-radius: 8px;">
+      <h3>Dashboard Actions</h3>
+      <p>Quick actions with notifications (All prices in AED):</p>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+        <button class="action-btn" onclick="notifyAction('✅ Order', 'Order confirmed successfully', 'orders')">Confirm Order</button>
+        <button class="action-btn" onclick="notifyAction('📤 Shipped', 'Order has been shipped', 'orders')">Ship Order</button>
+        <button class="action-btn" onclick="notifyAction('⚠️ Alert', 'Stock levels are running low', 'inventory')">Low Stock Alert</button>
+        <button class="action-btn" onclick="notifyAction('🔄 Updated', 'Inventory synced successfully', 'inventory')">Sync Inventory</button>
+        <button class="action-btn" onclick="notifyAction('💰 Approved', 'Payment approved for order', 'orders')">Process Payment</button>
+        <button class="action-btn" onclick="notifyAction('📧 Sent', 'Delivery notification sent', 'account')">Send Notification</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="functions.js"></script>
+<script>
+  initAuthenticatedPage();
+  // Notification System
+  let notifications = [];
+  let notificationSettings = {
+    orders: true,
+    inventory: true,
+    account: true,
+    reports: true
+  };
+
+  // Load and display dashboard statistics
+  async function refreshDashboardStats() {
+    const orders = await fetchOrders();
+    const inventory = await fetchInventory();
+    
+    const totalOrders = orders.length;
+    const totalRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+    const totalItems = inventory.length;
+    const lowStockItems = inventory.filter(i => i.quantity <= 10).length;
+    
+    document.getElementById('dashTotalOrders').textContent = totalOrders;
+    document.getElementById('dashTotalRevenue').textContent = formatAED(totalRevenue);
+    document.getElementById('dashTotalItems').textContent = totalItems;
+    document.getElementById('dashLowStock').textContent = lowStockItems;
+  }
+
+  // Load notification settings from localStorage
+  function loadNotificationSettings() {
+    const saved = localStorage.getItem('notificationSettings');
+    if (saved) {
+      notificationSettings = JSON.parse(saved);
+      updateToggleSwitches();
+    }
+  }
+
+  // Update toggle switch UI
+  function updateToggleSwitches() {
+    document.getElementById('orderNotifToggle').classList.toggle('active', notificationSettings.orders);
+    document.getElementById('inventoryNotifToggle').classList.toggle('active', notificationSettings.inventory);
+    document.getElementById('accountNotifToggle').classList.toggle('active', notificationSettings.account);
+    document.getElementById('reportNotifToggle').classList.toggle('active', notificationSettings.reports);
+  }
+
+  // Toggle notification type on/off
+  function toggleNotification(type) {
+    notificationSettings[type] = !notificationSettings[type];
+    localStorage.setItem('notificationSettings', JSON.stringify(notificationSettings));
+    updateToggleSwitches();
+    
+    const status = notificationSettings[type] ? 'enabled' : 'disabled';
+    showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} notifications ${status}`, 'info');
+  }
+
+  // Add notification
+  async function addNotification(title, message, type = 'info') {
+    const notification = {
+      id: Date.now(),
+      title,
+      message,
+      type,
+      timestamp: new Date().toLocaleTimeString()
+    };
+
+    notifications.unshift(notification);
+    try { await createNotification({ title, message, type }); } catch (e) { /* ignore */ }
+    if (notifications.length > 10) {
+      notifications.pop();
+    }
+
+    updateNotificationUI();
+    localStorage.setItem('notifications', JSON.stringify(notifications));
+  }
+
+  // Update notification UI
+  function updateNotificationUI() {
+    const badge = document.getElementById('notificationBadge');
+    const list = document.getElementById('notificationsList');
+
+    if (notifications.length === 0) {
+      badge.style.display = 'none';
+      list.innerHTML = '<div class="notification-empty">No notifications yet</div>';
+    } else {
+      badge.style.display = 'flex';
+      badge.textContent = notifications.length;
+
+      list.innerHTML = '';
+      notifications.forEach(notif => {
+        const item = document.createElement('div');
+        item.className = 'notification-item';
+        item.innerHTML = `
+          <div class="notification-content">
+            <div class="notification-title">${notif.title}</div>
+            <div class="notification-message">${notif.message}</div>
+            <div class="notification-time">${notif.timestamp}</div>
+          </div>
+          <button class="notification-remove" onclick="removeNotification(${notif.id})">×</button>
+        `;
+        list.appendChild(item);
+      });
+    }
+  }
+
+  // Remove notification
+  function removeNotification(id) {
+    notifications = notifications.filter(n => n.id !== id);
+    updateNotificationUI();
+    localStorage.setItem('notifications', JSON.stringify(notifications));
+  }
+
+  // Clear all notifications
+  async function clearAllNotifications() {
+    notifications = [];
+    updateNotificationUI();
+    localStorage.removeItem('notifications');
+    try { await clearNotificationsApi(); } catch (e) { /* ignore */ }
+    showToast('All notifications cleared', 'info');
+  }
+
+  // Notify action with type checking
+  function notifyAction(title, message, type = 'info') {
+    if (notificationSettings[type]) {
+      addNotification(title, message, type);
+      showToast(`${title}: ${message}`, 'success');
+    }
+  }
+
+  // Navigate and notify
+  function navigateAndNotify(url, title, message, type) {
+    const defaultType = url.includes('inventory') ? 'inventory' : url.includes('admin') ? 'reports' : 'orders';
+    const notifType = type || defaultType;
+    if (notificationSettings[notifType]) {
+      addNotification(title, message, notifType);
+      showToast(message, 'success');
+    }
+    setTimeout(() => {
+      window.location.href = url;
+    }, 1000);
+  }
+
+  // Monitor for updates from other pages
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'lastUpdate') {
+      const update = JSON.parse(e.newValue);
+      if (update.type === 'inventory' || update.type === 'orders') {
+        refreshDashboardStats();
+      }
+    }
+  });
+
+  // Close panel when clicking outside
+  document.addEventListener('click', function(event) {
+    const panel = document.getElementById('notificationPanel');
+    const bell = document.getElementById('notificationBell');
+    
+    if (!panel.contains(event.target) && !bell.contains(event.target)) {
+      panel.classList.remove('active');
+    }
+  });
+
+  // Load user info
+  function loadUserInfo() {
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (user) {
+      document.getElementById('userName').textContent = user.name || 'User';
+      document.getElementById('userEmail').textContent = user.email;
+      document.getElementById('userAvatar').textContent = (user.name || 'U').charAt(0).toUpperCase();
+    } else {
+      window.location.href = 'sign in.html';
+    }
+  }
+
+  document.getElementById('toggleSidebar').addEventListener('click', function() {
+    document.querySelector('.sidebar').classList.toggle('collapsed');
+  });
+
+  // Toggle notification panel
+  document.getElementById('notificationBell').addEventListener('click', function() {
+    const panel = document.getElementById('notificationPanel');
+    panel.classList.toggle('active');
+  });
+
+  // Initialize
+  loadUserInfo();
+  loadNotificationSettings();
+  refreshDashboardStats();
+  loadNotificationsFromApi();
+  
+  async function loadNotificationsFromApi() {
+    try {
+      const rows = await fetchNotifications();
+      notifications = rows.map(r => ({
+        id: r.id,
+        title: r.title,
+        message: r.message,
+        type: r.type,
+        timestamp: new Date(r.created_at).toLocaleTimeString()
+      }));
+      updateNotificationUI();
+    } catch (e) {
+      // fallback to localStorage
+    }
+  }
+
+  // Load notifications from localStorage
+  const saved = localStorage.getItem('notifications');
+  if (saved) {
+    notifications = JSON.parse(saved);
+  }
+  updateNotificationUI();
+
+  // Welcome notification
+  setTimeout(() => {
+    showToast('Welcome back! 👋 All prices displayed in AED currency', 'info');
+  }, 500);
+
+  // Refresh stats every 5 seconds
+  setInterval(refreshDashboardStats, 5000);
+</script>
+</body>
+</html>
